@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recipe Finder - AI-powered</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:         #121212;
+      --bg-card:    #1C1C1C;
+      --bg-input:   #1A1A1A;
+      --text-pri:   #E0E0E0;
+      --text-sec:   #B0B0B0;
+      --border:     #444444;
+      --accent:     #888888;
+      --accent-hi:  #AAAAAA;
+      --radius-md:  8px;
+      --radius-lg:  14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text-pri);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: var(--accent-hi); text-decoration: none; }
+    a:hover { color: var(--text-pri); }
+
+    /* ────────────────────────────────────────
+       NAV
+    ──────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(18,18,18,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 2rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-pri);
+    }
+    .nav-brand svg {
+      width: 22px; height: 22px;
+      fill: var(--accent-hi);
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 13px;
+      color: var(--text-sec);
+      letter-spacing: 0.02em;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text-pri); }
+
+    /* ────────────────────────────────────────
+       SECTION 1 — HERO
+    ──────────────────────────────────────── */
+    .hero {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 1.5rem 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(136,136,136,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      border: 0.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.75rem;
+    }
+    .hero-badge svg { width: 12px; height: 12px; fill: var(--accent); }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text-pri);
+      max-width: 680px;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent-hi);
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--text-sec);
+      line-height: 1.7;
+      max-width: 500px;
+      margin: 1.25rem auto 2.25rem;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      background: var(--text-pri);
+      color: var(--bg);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .hero-cta:hover { background: #fff; color: var(--bg); transform: translateY(-1px); }
+    .hero-cta svg  { width: 16px; height: 16px; fill: currentColor; }
+
+    .hero-features {
+      display: flex;
+      gap: 2rem;
+      margin-top: 3.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .feat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-sec);
+    }
+    .feat-item svg { width: 16px; height: 16px; fill: var(--accent); flex-shrink: 0; }
+
+    /* divider */
+    .divider {
+      width: 100%;
+      height: 0.5px;
+      background: var(--border);
+    }
+
+    /* ────────────────────────────────────────
+       SECTION 2 — GENERATOR
+    ──────────────────────────────────────── */
+    .generator-section {
+      padding: 5rem 1.5rem 6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+      text-align: center;
+    }
+    .section-title {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      color: var(--text-pri);
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg-card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1.1rem 1.5rem;
+      border-bottom: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header svg { width: 18px; height: 18px; fill: var(--accent); flex-shrink: 0; }
+    .card-header-text h2 { font-size: 14px; font-weight: 500; color: var(--text-pri); }
+    .card-header-text p  { font-size: 11px; color: var(--text-sec); margin-top: 2px; }
+
+    .card-body {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    input[type="password"],
+    textarea, select {
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--text-pri);
+      background: var(--bg-input);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      line-height: 1.5;
+    }
+    input[type="password"]:focus,
+    textarea:focus, select:focus {
+      border-color: var(--accent-hi);
+      box-shadow: 0 0 0 3px rgba(170,170,170,0.08);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    select option { background: #1C1C1C; }
+
+    .hint { font-size: 12px; color: var(--text-sec); margin-top: 5px; }
+
+    .row { display: flex; gap: 1rem; }
+    .row .field { flex: 1; min-width: 0; }
+
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 0.5px solid var(--border);
+      background: transparent;
+      color: var(--text-sec);
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .chip svg { width: 13px; height: 13px; fill: var(--accent); transition: fill 0.15s; }
+    .chip:hover { border-color: var(--accent-hi); color: var(--text-pri); }
+    .chip.active {
+      background: rgba(170,170,170,0.1);
+      border-color: var(--accent-hi);
+      color: var(--text-pri);
+    }
+    .chip.active svg { fill: var(--text-pri); }
+
+    .btn {
+      width: 100%;
+      padding: 11px;
+      background: var(--text-pri);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn:hover  { background: #fff; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { background: var(--border); color: var(--text-sec); cursor: not-allowed; transform: none; }
+    .btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+    .result-box {
+      display: none;
+      background: rgba(255,255,255,0.03);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .result-box.visible { display: block; }
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .result-header svg { width: 16px; height: 16px; fill: var(--accent); }
+    .result-header span { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    #recipe-output {
+      padding: 1.1rem 1.25rem;
+      font-size: 14px;
+      line-height: 1.85;
+      color: var(--text-pri);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .error-box {
+      display: none;
+      background: rgba(220,60,60,0.08);
+      border: 0.5px solid rgba(220,60,60,0.3);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #e07070;
+    }
+    .error-box.visible { display: block; }
+
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(18,18,18,0.2);
+      border-top-color: var(--bg);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ────────────────────────────────────────
+       SECTION 3 — FOOTER
+    ──────────────────────────────────────── */
+    footer {
+      margin-top: auto;
+      border-top: 0.5px solid var(--border);
+      padding: 3rem 2rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      text-align: center;
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .footer-brand-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-pri);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .footer-brand-name svg { width: 18px; height: 18px; fill: var(--accent); }
+    .footer-tagline {
+      font-size: 13px;
+      color: var(--text-sec);
+      max-width: 340px;
+      line-height: 1.6;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .social-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px; height: 38px;
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-sec);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .social-link svg { width: 18px; height: 18px; fill: currentColor; }
+    .social-link:hover {
+      border-color: var(--accent-hi);
+      color: var(--text-pri);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .footer-divider {
+      width: 100%;
+      max-width: 400px;
+      height: 0.5px;
+      background: var(--border);
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .footer-bottom p {
+      font-size: 12px;
+      color: var(--accent);
+    }
+    .footer-bottom span { color: var(--border); }
+
+    /* ── Responsive ── */
+    @media (max-width: 500px) {
+      .row { flex-direction: column; gap: 1.25rem; }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7.03 3 3 6.58 3 11c0 3.87 2.87 7.13 6.75 7.82V20H8a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2h-1.75v-1.18C18.13 18.13 21 14.87 21 11c0-4.42-4.03-8-9-8zm0 14a6 6 0 1 1 0-12 6 6 0 0 1 0 12z"/></svg>
+      Recipe Finder
+    </div>
+    <ul class="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#generator">Generator</a></li>
+      <li><a href="#footer">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ── SECTION 1: HERO ── -->
+  <section class="hero" id="hero">
+    <div class="hero-badge">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.09 6.26L20 10l-5.91 1.74L12 18l-2.09-6.26L4 10l5.91-1.74z"/></svg>
+      Powered by Claude AI
+    </div>
+
+    <h1>Turn what you have<br>into <em>something delicious</em></h1>
+
+    <p class="hero-sub">
+      Tell us the ingredients sitting in your fridge. We'll generate a complete, step-by-step recipe tailored to your skill level and dietary needs — instantly.
+    </p>
+
+    <a class="hero-cta" href="#generator">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      Try the generator
+    </a>
+
+    <div class="hero-features">
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        No sign-up required
+      </div>
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Real-time streaming
+      </div>
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Dietary restriction support
+      </div>
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        All skill levels
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── SECTION 2: GENERATOR ── -->
+  <section class="generator-section" id="generator">
+    <p class="section-eyebrow">AI Recipe Generator</p>
+    <h2 class="section-title">What's in your kitchen?</h2>
+
+    <div class="card">
+      <div class="card-header">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.09 6.26L20 10l-5.91 1.74L12 18l-2.09-6.26L4 10l5.91-1.74z"/></svg>
+        <div class="card-header-text">
+          <h2>Ingredient-based recipe finder</h2>
+          <p>Uses the Claude API · results stream in real time</p>
+        </div>
+      </div>
+
+      <div class="card-body">
+
+        <!-- API Key -->
+        <div>
+          <label class="field-label" for="api-key">Anthropic API key</label>
+          <input type="password" id="api-key" placeholder="sk-ant-api03-..." autocomplete="off" />
+          <p class="hint">Get yours free at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> — your key is never stored or sent anywhere except directly to Anthropic.</p>
+        </div>
+
+        <!-- Ingredients -->
+        <div>
+          <label class="field-label" for="ingredients">Ingredients you have</label>
+          <textarea id="ingredients" placeholder="e.g. chicken breast, garlic, broccoli, soy sauce, rice, lemon, ginger..."></textarea>
+          <p class="hint">Salt, pepper, and cooking oil are always assumed available.</p>
+        </div>
+
+        <!-- Skill + Meal -->
+        <div class="row">
+          <div class="field">
+            <label class="field-label" for="skill">Skill level</label>
+            <select id="skill">
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate" selected>Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="meal">Meal type</label>
+            <select id="meal">
+              <option value="any">Any</option>
+              <option value="breakfast">Breakfast</option>
+              <option value="lunch">Lunch</option>
+              <option value="dinner" selected>Dinner</option>
+              <option value="snack">Snack</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dietary chips -->
+        <div>
+          <span class="field-label" id="diet-label">Dietary restrictions</span>
+          <div class="chip-grid" role="group" aria-labelledby="diet-label">
+            <button type="button" class="chip" data-value="Vegan" onclick="toggleChip(this)">
+              <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 20.13L5.71 21l1-2.3A4.49 4.49 0 0 0 8 19c8 0 12-8 12-8A9.5 9.5 0 0 1 17 8z"/></svg>
+              Vegan
+            </button>
+            <button type="button" class="chip" data-value="Gluten-Free" onclick="toggleChip(this)">
+              <svg viewBox="0 0 24 24"><path d="M20.49 3.51a12 12 0 0 0-17 17zm-1.41 1.42L4.93 19.07A10 10 0 0 1 19.08 4.93zM3.51 20.49a12 12 0 0 0 17-17z"/></svg>
+              Gluten-free
+            </button>
+            <button type="button" class="chip" data-value="Keto" onclick="toggleChip(this)">
+              <svg viewBox="0 0 24 24"><path d="M12 1L9 9H1l6.5 4.7L5 21l7-5 7 5-2.5-7.3L23 9h-8z"/></svg>
+              Keto
+            </button>
+            <button type="button" class="chip" data-value="Dairy-Free" onclick="toggleChip(this)">
+              <svg viewBox="0 0 24 24"><path d="M7 2h10l1 5-2 1v9a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8L6 7l1-5zm2 6v9h6V8H9z"/></svg>
+              Dairy-free
+            </button>
+            <button type="button" class="chip" data-value="Nut-Free" onclick="toggleChip(this)">
+              <svg viewBox="0 0 24 24"><path d="M12 2a9 9 0 1 0 0 18A9 9 0 0 0 12 2zm0 2a7 7 0 0 1 5.64 11.18L6.82 6.36A6.96 6.96 0 0 1 12 4zm0 14a7 7 0 0 1-5.64-11.18l10.82 10.82A6.96 6.96 0 0 1 12 18z"/></svg>
+              Nut-free
+            </button>
+          </div>
+        </div>
+
+        <!-- Button -->
+        <button class="btn" id="find-btn" onclick="findRecipe()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.09 6.26L20 10l-5.91 1.74L12 18l-2.09-6.26L4 10l5.91-1.74z"/></svg>
+          Find my recipe
+        </button>
+
+        <!-- Error -->
+        <div class="error-box" id="error-box" role="alert"></div>
+
+        <!-- Result -->
+        <div class="result-box" id="result-box">
+          <div class="result-header">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3 6.58 3 11s4 8 9 8 9-3.58 9-8-4-8-9-8zm1 13h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+            <span>Your recipe</span>
+          </div>
+          <div id="recipe-output" aria-live="polite"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── SECTION 3: FOOTER ── -->
+  <footer id="footer">
+    <div class="footer-brand">
+      <div class="footer-brand-name">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7.03 3 3 6.58 3 11c0 3.87 2.87 7.13 6.75 7.82V20H8a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2h-1.75v-1.18C18.13 18.13 21 14.87 21 11c0-4.42-4.03-8-9-8zm0 14a6 6 0 1 1 0-12 6 6 0 0 1 0 12z"/></svg>
+        Recipe Finder
+      </div>
+      <p class="footer-tagline">
+        An AI-powered kitchen companion. Built as part of the Bug Busters assignment project using the Claude API.
+      </p>
+    </div>
+
+    <div class="footer-social">
+      <!-- LinkedIn -->
+      <a class="social-link" href="https://www.linkedin.com/in/aaryanverma2007/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zm2-3a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>
+      </a>
+      <!-- GitHub -->
+      <a class="social-link" href="https://github.com/AaryanVerma17" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+      </a>
+      <!-- Instagram -->
+      <a class="social-link" href="https://www.instagram.com/aaryanverma__17/" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      </a>
+    </div>
+
+    <div class="footer-divider"></div>
+
+    <div class="footer-bottom">
+      <p>Built with the <a href="https://www.anthropic.com" target="_blank" rel="noopener">Claude API</a> &nbsp;<span>·</span>&nbsp; Bug Busters Assignment #2</p>
+      <p>&copy; 2026 Recipe Finder. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+
+
+
+    function toggleChip(el) {
+      el.classList.toggle('active');
+    }
+
+    async function findRecipe() {
+      const apiKey       = document.getElementById('api-key').value.trim();
+      const ingredients  = document.getElementById('ingredients').value.trim();
+      const skill        = document.getElementById('skill').value;
+      const meal         = document.getElementById('meal').value;
+      const restrictions = [...document.querySelectorAll('.chip.active')].map(c => c.dataset.value);
+
+      const errorBox  = document.getElementById('error-box');
+      const resultBox = document.getElementById('result-box');
+      const output    = document.getElementById('recipe-output');
+      const btn       = document.getElementById('find-btn');
+
+      errorBox.className  = 'error-box';
+      resultBox.className = 'result-box';
+      output.textContent  = '';
+
+      if (!apiKey) {
+        showError('Please enter your Anthropic API key.');
+        return;
+      }
+      if (!ingredients) {
+        showError('Please list at least a few ingredients you have.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Finding recipe…';
+
+      const dietNote = restrictions.length
+        ? ` The recipe must strictly be: ${restrictions.join(', ')}.`
+        : '';
+
+      const prompt =
+        `You are a creative chef. Create a ${meal === 'any' ? '' : meal + ' '}recipe` +
+        ` for a ${skill.toLowerCase()} cook using ONLY these ingredients: ${ingredients}.` +
+        ` You may assume salt, pepper, olive oil, and water are always available.` +
+        `${dietNote}\n\n` +
+        `Format your response exactly like this:\n\n` +
+        `🍽️ [CATCHY RECIPE TITLE]\n\n` +
+        `⏱️ Prep: X min | Cook: Y min | Serves: Z\n\n` +
+        `📋 INGREDIENTS\n• ingredient with amount\n• …\n\n` +
+        `👨‍🍳 INSTRUCTIONS\n1. First step\n2. Second step\n…\n\n` +
+        `💡 TIP\nOne practical cooking tip.\n\n` +
+        `Keep it concise, practical, and delicious!`;
+
+      try {
+        const resp = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-6',
+            max_tokens: 1000,
+            stream: true,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        });
+
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({}));
+          throw new Error(err.error?.message || `API error ${resp.status}`);
+        }
+
+        resultBox.className = 'result-box visible';
+
+        const reader  = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop();
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const data = line.slice(6).trim();
+            if (data === '[DONE]') break;
+            try {
+              const parsed = JSON.parse(data);
+              if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
+                output.textContent += parsed.delta.text;
+              }
+            } catch (_) {}
+          }
+        }
+
+      } catch (err) {
+        showError('Error: ' + err.message);
+        resultBox.className = 'result-box';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:currentColor">' +
+          '<path d="M12 2l2.09 6.26L20 10l-5.91 1.74L12 18l-2.09-6.26L4 10l5.91-1.74z"/></svg>' +
+          ' Find my recipe';
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('error-box');
+      box.textContent = msg;
+      box.className = 'error-box visible';
+    }
+  </script>
+</body>
+</html>
